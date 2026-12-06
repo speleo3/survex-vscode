@@ -1,0 +1,5 @@
+.vscode/**
+.git/**
+prompt.md
+SPEC.md
+test/**

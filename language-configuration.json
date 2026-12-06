@@ -1,0 +1,19 @@
+{
+  "comments": {
+    "lineComment": ";"
+  },
+  "wordPattern": "[^\\s;*\"]+",
+  "brackets": [
+    ["\"", "\""]
+  ],
+  "autoClosingPairs": [
+    {
+      "open": "\"",
+      "close": "\"",
+      "notIn": ["string", "comment"]
+    }
+  ],
+  "surroundingPairs": [
+    ["\"", "\""]
+  ]
+}

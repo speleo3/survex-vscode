@@ -1,0 +1,57 @@
+{
+  "name": "survex-vscode",
+  "displayName": "Survex Language Support",
+  "description": "Syntax highlighting for Survex cave survey data files (.svx)",
+  "version": "0.1.0",
+  "publisher": "speleo3",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/speleo3/survex-vscode"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "survex",
+    "svx",
+    "cave",
+    "caving",
+    "speleology",
+    "survey",
+    "cavern"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "activationEvents": [
+    "onLanguage:survex"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "survex",
+        "aliases": [
+          "Survex",
+          "survex"
+        ],
+        "extensions": [
+          ".svx"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "survex",
+        "scopeName": "source.survex",
+        "path": "./syntaxes/survex.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Survex",
+  "scopeName": "source.survex",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#command" },
+    { "include": "#data-line" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.semicolon.survex",
+      "match": ";.*$"
+    },
+
+    "command": {
+      "patterns": [
+        { "include": "#cmd-begin-end" },
+        { "include": "#cmd-data" },
+        { "include": "#cmd-include" },
+        { "include": "#cmd-equate" },
+        { "include": "#cmd-fix" },
+        { "include": "#cmd-cs" },
+        { "include": "#cmd-simple" },
+        { "include": "#cmd-generic" }
+      ]
+    },
+
+    "cmd-begin-end": {
+      "match": "(?i)^(\\*)\\s*(begin|end)\\b(.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.command.survex" },
+        "2": { "name": "keyword.control.flow.survex" },
+        "3": { "patterns": [ { "include": "#args" } ] }
+      }
+    },
+
+    "cmd-data": {
+      "match": "(?i)^(\\*)\\s*(data)\\b(.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.command.survex" },
+        "2": { "name": "keyword.control.data.survex" },
+        "3": {
+          "patterns": [
+            { "include": "#comment" },
+            {
+              "match": "(?i)\\b(normal|diving|passage|cartesian|cylpolar|nosurvey|default)\\b",
+              "name": "support.type.datastyle.survex"
+            },
+            {
+              "match": "(?i)\\b(from|to|station|newline|tape|length|compass|bearing|clino|gradient|depth|depthchange|left|right|up|down|dx|dy|dz|easting|northing|altitude|backcompass|backclino|backtape|backbearing|ignore|ignoreall|noteall|flags|comment|omit)\\b",
+              "name": "support.constant.field.survex"
+            },
+            { "include": "#args" }
+          ]
+        }
+      }
+    },
+
+    "cmd-include": {
+      "match": "(?i)^(\\*)\\s*(include)\\b(.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.command.survex" },
+        "2": { "name": "keyword.control.import.survex" },
+        "3": { "patterns": [ { "include": "#args" } ] }
+      }
+    },
+
+    "cmd-equate": {
+      "match": "(?i)^(\\*)\\s*(equate)\\b(.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.command.survex" },
+        "2": { "name": "keyword.control.equate.survex" },
+        "3": { "patterns": [ { "include": "#args" } ] }
+      }
+    },
+
+    "cmd-fix": {
+      "match": "(?i)^(\\*)\\s*(fix)\\b(.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.command.survex" },
+        "2": { "name": "keyword.control.fix.survex" },
+        "3": { "patterns": [ { "include": "#args" } ] }
+      }
+    },
+
+    "cmd-cs": {
+      "match": "(?i)^(\\*)\\s*(cs)\\b(.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.command.survex" },
+        "2": { "name": "keyword.control.cs.survex" },
+        "3": {
+          "patterns": [
+            { "include": "#args" },
+            {
+              "match": "(?i)\\b(out|custom|long-lat|lat-long|EPSG:\\d+)\\b",
+              "name": "support.type.cs.survex"
+            }
+          ]
+        }
+      }
+    },
+
+    "cmd-simple": {
+      "patterns": [
+        {
+          "match": "(?i)^(\\*)\\s*(date)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.operator.command.survex" },
+            "2": { "name": "keyword.control.date.survex" },
+            "3": {
+              "patterns": [
+                { "include": "#args" },
+                { "match": "\\d{4}([.\\-/]\\d{1,2}([.\\-/]\\d{1,2})?)?(-\\d{4}([.\\-/]\\d{1,2}([.\\-/]\\d{1,2})?)?)?", "name": "constant.other.date.survex" },
+                { "match": "\\[.*?\\]", "name": "constant.other.date.survex" }
+              ]
+            }
+          }
+        },
+        {
+          "match": "(?i)^(\\*)\\s*(title|copyright)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.operator.command.survex" },
+            "2": { "name": "keyword.control.meta.survex" },
+            "3": { "patterns": [ { "include": "#args" } ] }
+          }
+        },
+        {
+          "match": "(?i)^(\\*)\\s*(team)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.operator.command.survex" },
+            "2": { "name": "keyword.control.team.survex" },
+            "3": {
+              "patterns": [
+                { "include": "#args" },
+                {
+                  "match": "(?i)\\b([a-z]+)\\s+",
+                  "name": "support.constant.role.survex"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "(?i)^(\\*)\\s*(units)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.operator.command.survex" },
+            "2": { "name": "keyword.control.units.survex" },
+            "3": {
+              "patterns": [
+                { "include": "#args" },
+                {
+                  "match": "(?i)\\b(tape|compass|clino|bearing|gradient|length|depth|depthchange|left|right|up|down|dx|dy|dz|easting|northing|altitude|backcompass|backclino|backtape|backbearing|count)\\b",
+                  "name": "support.constant.quantity.survex"
+                },
+                {
+                  "match": "(?i)\\b(meters|metres|feet|yards|degrees|gradians|gon|percent|percentages|cycles)\\b",
+                  "name": "support.type.unit.survex"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "(?i)^(\\*)\\s*(calibrate)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.operator.command.survex" },
+            "2": { "name": "keyword.control.calibrate.survex" },
+            "3": {
+              "patterns": [
+                { "include": "#args" },
+                {
+                  "match": "(?i)\\b(compass|clino|tape|declination)\\b",
+                  "name": "support.constant.instrument.survex"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "(?i)^(\\*)\\s*(declination)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.operator.command.survex" },
+            "2": { "name": "keyword.control.declination.survex" },
+            "3": {
+              "patterns": [
+                { "include": "#args" },
+                { "match": "(?i)\\bauto\\b", "name": "keyword.other.auto.survex" },
+                { "match": "(?i)\\b(degrees|gradians|gons)\\b", "name": "support.type.unit.survex" }
+              ]
+            }
+          }
+        },
+        {
+          "match": "(?i)^(\\*)\\s*(flags)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.operator.command.survex" },
+            "2": { "name": "keyword.control.flags.survex" },
+            "3": {
+              "patterns": [
+                { "include": "#args" },
+                {
+                  "match": "(?i)\\b(not\\s+)?(duplicate|approximate|surface|spread|continued|rough)\\b",
+                  "name": "support.constant.flag.survex"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "(?i)^(\\*)\\s*(sd|require|infer|set|case|alias|prefix|ref|export|entrance|instrument)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.operator.command.survex" },
+            "2": { "name": "keyword.control.misc.survex" },
+            "3": { "patterns": [ { "include": "#args" } ] }
+          }
+        }
+      ]
+    },
+
+    "cmd-generic": {
+      "match": "(?i)^(\\*)\\s*([a-zA-Z]+)(.*)$",
+      "captures": {
+        "1": { "name": "keyword.operator.command.survex" },
+        "2": { "name": "keyword.control.unknown.survex" },
+        "3": { "patterns": [ { "include": "#args" } ] }
+      }
+    },
+
+    "args": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#string" },
+        { "include": "#field" }
+      ]
+    },
+
+    "data-line": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#string" },
+        {
+          "match": "(?<![\\w.])\\.\\.\\.(?![\\w.])|(?<![\\w.])\\.\\.(?![\\w.])|(?<![\\w.])\\.(?![\\w.])",
+          "name": "constant.language.anonymous-station.survex"
+        },
+        {
+          "match": "(?<![\\w.])-(?![\\w.])",
+          "name": "constant.language.omit.survex"
+        },
+        {
+          "match": "[+-]?\\d+(\\.\\d+)?(?!\\.\\d)(?=[\\s;]|$)",
+          "name": "constant.numeric.survex"
+        },
+        { "include": "#field" }
+      ]
+    },
+
+    "field": {
+      "match": "[^\\s;]+",
+      "name": "variable.parameter.station.survex"
+    },
+
+    "string": {
+      "name": "string.quoted.double.survex",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.survex",
+          "match": "\\\\."
+        }
+      ]
+    }
+  }
+}
