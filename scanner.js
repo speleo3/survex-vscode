@@ -5,6 +5,48 @@ const path = require("path");
 
 const DEFAULT_FIELDS = ["from", "to", "tape", "compass", "clino"];
 
+/** All Survex commands (lowercase), used for completion and hover docs. */
+const COMMANDS = [
+  "begin", "end", "data", "include", "equate", "fix",
+  "cs", "date", "team", "title", "units", "calibrate",
+  "declination", "flags", "export", "entrance", "infer",
+  "require", "sd", "set", "case", "alias", "prefix",
+  "ref", "copyright", "instrument",
+];
+
+/**
+ * Hover documentation per command (from SPEC.md section 2).
+ * signature is shown in a code block; doc is Markdown.
+ */
+const COMMAND_DOCS = {
+  begin: { signature: "*begin <survey-name>", doc: "Opens a named survey block; stations inside are hierarchically qualified (`survey.station`). May nest." },
+  end: { signature: "*end <survey-name>", doc: "Closes the matching `*begin`." },
+  data: { signature: "*data <style> <field1> <field2> ...", doc: "Declares the format of subsequent data lines. Styles: `normal`, `diving`, `passage`, `cartesian`, `cylpolar`, `nosurvey`. Bare `*data` restarts the current format, `*data default` resets to the default, `*data ignore` skips data lines. Fields: `from`, `to`, `station`, `newline`, `tape`, `length`, `compass`, `bearing`, `clino`, `gradient`, `depth`, `depthchange`, `left`, `right`, `up`, `down`, `dx`, `dy`, `dz`, `easting`, `northing`, `altitude`, `backcompass`, `backbearing`, `backclino`, `backtape`, `ignore`, `ignoreall`, `noteall`, `flags`, `comment`, `omit`." },
+  include: { signature: "*include <path>", doc: "Includes another file. Path is relative to this file's directory; `.svx` is appended if missing." },
+  equate: { signature: "*equate <station> <station> [<station> ...]", doc: "All listed stations are the same point." },
+  fix: { signature: "*fix <station> [reference] <easting> <northing> <altitude>", doc: "Fixes a station at coordinates. `reference` marks a lat/long reference point." },
+  export: { signature: "*export <station> [<station> ...]", doc: "Exports stations from the current survey." },
+  entrance: { signature: "*entrance <station>", doc: "Marks a station as a cave entrance." },
+  title: { signature: '*title "<text>"', doc: "Survey title." },
+  copyright: { signature: "*copyright <text>", doc: "Copyright notice." },
+  date: { signature: "*date YYYY.MM.DD[-YYYY.MM.DD]", doc: "Survey date or date range (ISO `YYYY-MM-DD` also accepted)." },
+  team: { signature: '*team "<name>" <role> ...', doc: "Team member with role(s): `compass`, `clino`, `tape`, `notes`, `instruments`, `pda`, `back`, ..." },
+  instrument: { signature: '*instrument "<desc>"', doc: "Instrument description." },
+  ref: { signature: "*ref <logbook-ref>", doc: "Logbook reference, e.g. `*ref 2015#36`." },
+  declination: { signature: "*declination <value> degrees | *declination auto <lon> <lat> <alt>", doc: "Magnetic declination." },
+  require: { signature: "*require <version>", doc: "Minimum Survex version, e.g. `*require 1.4.13`." },
+  units: { signature: "*units <quantity> <unit>", doc: "e.g. `*units tape meters`. Quantities: `tape`, `compass`, `clino`, `bearing`, `gradient`, `length`, `depth`, ... Units: `meters`, `metres`, `feet`, `yards`, `degrees`, `gradians`, `percent`, ..." },
+  calibrate: { signature: "*calibrate <instrument> <correction>", doc: "e.g. `*calibrate compass -1.39`, `*calibrate tape +0.10`. Instruments: `compass`, `clino`, `tape`, `declination`." },
+  sd: { signature: "*sd <quantity> [<sub>] <value> <unit>", doc: "Standard deviation, e.g. `*sd compass backcompass 1.5 degrees`." },
+  cs: { signature: "*cs <system> | *cs out <system>", doc: "Input / output coordinate system: `EPSG:<code>`, `UTM<zone>[N|S]`, `long-lat`, `custom \"<proj string>\"`, `file \"<prj file>\"`." },
+  flags: { signature: "*flags [not] <flag>", doc: "Flags: `duplicate`, `approximate`, `surface`, `spread`, `continued`, `rough`." },
+  set: { signature: "*set names|separator|decimal|blank|omit <chars>", doc: "Configures allowed name characters, the hierarchy separator (default `.`), the decimal point, field blank characters, and the omit character (default `-`)." },
+  case: { signature: "*case preserve|uppercase|lowercase", doc: "Case handling for station names." },
+  alias: { signature: "*alias station - ..", doc: "Maps `-` to the anonymous station `..`. Scoped to `*begin`/`*end`." },
+  prefix: { signature: "*prefix <name>", doc: "Prefix for station names (deprecated — use `*begin`)." },
+  infer: { signature: "*infer exports on|off", doc: "Auto-infer exports." },
+};
+
 function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -454,6 +496,8 @@ module.exports = {
   splitFields,
   unquote,
   DEFAULT_FIELDS,
+  COMMANDS,
+  COMMAND_DOCS,
   resolveIncludePath,
   buildIncludeGraph,
   walkIncludeGraph,

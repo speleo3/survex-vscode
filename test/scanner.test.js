@@ -10,7 +10,18 @@ const {
   resolveIncludePath,
   buildIncludeGraph,
   expandStations,
+  COMMANDS,
+  COMMAND_DOCS,
 } = require("../scanner");
+
+test("every command has hover docs with a matching signature", () => {
+  for (const cmd of COMMANDS) {
+    const doc = COMMAND_DOCS[cmd];
+    assert.ok(doc, `COMMAND_DOCS missing for *${cmd}`);
+    assert.ok(doc.signature.toLowerCase().startsWith("*" + cmd), `signature for *${cmd} should start with the command`);
+    assert.ok(doc.doc && doc.doc.length > 10, `doc for *${cmd} too short`);
+  }
+});
 
 test("stations are qualified with the enclosing *begin path", () => {
   const r = scanText("*begin 161\n*begin entrance\n*data normal from to tape compass clino\n0 1 6.42 3 219.2\n*end entrance\n*end 161\n");

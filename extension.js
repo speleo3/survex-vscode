@@ -11,6 +11,8 @@ const {
   resolveIncludePath,
   buildIncludeGraph,
   walkIncludeGraph,
+  COMMANDS,
+  COMMAND_DOCS,
 } = require("./scanner");
 
 // ─── Static data ────────────────────────────────────────────────
@@ -34,14 +36,6 @@ const DATA_FIELDS = [
   "backcompass", "backbearing", "backclino", "backtape",
   "ignore", "ignoreall", "noteall",
   "flags", "comment", "omit",
-];
-
-const COMMANDS = [
-  "begin", "end", "data", "include", "equate", "fix",
-  "cs", "date", "team", "title", "units", "calibrate",
-  "declination", "flags", "export", "entrance", "infer",
-  "require", "sd", "set", "case", "alias", "prefix",
-  "ref", "copyright", "instrument",
 ];
 
 const TEAM_ROLES = [
@@ -501,6 +495,28 @@ function makeReferenceProvider(index) {
   });
 }
 
+/**
+ * Hover on a command keyword (e.g. `*fix`) shows its signature and a short
+ * description, from COMMAND_DOCS (SPEC.md section 2).
+ */
+function makeHoverProvider() {
+  return vscode.languages.registerHoverProvider("survex", {
+    provideHover(document, position) {
+      const line = document.lineAt(position.line).text;
+      const ctx = commandAt(line, position.character);
+      if (!ctx) return null;
+      const word = wordAt(line, position.character);
+      // only when hovering the command keyword itself, not its arguments
+      if (!word || word.word.toLowerCase() !== "*" + ctx.cmd) return null;
+      const doc = COMMAND_DOCS[ctx.cmd];
+      if (!doc) return null;
+      const md = new vscode.MarkdownString();
+      md.appendMarkdown("```\n" + doc.signature + "\n```\n\n" + doc.doc + "\n");
+      return new vscode.Hover(md, new vscode.Range(position.line, word.start, position.line, word.end));
+    },
+  });
+}
+
 function makeSymbolProvider() {
   return vscode.languages.registerDocumentSymbolProvider("survex", {
     provideDocumentSymbols(document) {
@@ -554,6 +570,7 @@ function activate(context) {
   context.subscriptions.push(makeDefinitionProvider(index));
   context.subscriptions.push(makeReferenceProvider(index));
   context.subscriptions.push(makeSymbolProvider());
+  context.subscriptions.push(makeHoverProvider());
 
   // Live re-index of open documents (debounced) — no save needed
   const pending = new Map(); // uri string -> timeout id

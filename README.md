@@ -15,6 +15,7 @@ Syntax highlighting and language intelligence for [Survex](https://survex.com/) 
   - station names after `*equate` / `*fix` / `*export` / `*entrance`
   - `*include` → files and subdirectories relative to the current file, path-aware (`1623/9` → `1623/96`, …)
   - `*team` roles and `*sd` quantities
+- Hover over a command (e.g. `*fix`) → signature and description
 - Ctrl+Click on an `*include` path → opens the referenced file; on a station name → jumps to its first definition/usage
 - Find All References (Shift+F12) on a station name → all occurrences across the workspace
 
