@@ -1,0 +1,42 @@
+name: Publish to Marketplace
+
+# Triggered by version tags: git tag v0.2.0 && git push origin v0.2.0
+# Uses Marketplace "Trusted Publishing" (OIDC): register this workflow file
+# (publish.yml) and this repository under the speleo3 publisher's
+# Trusted Publishing settings on marketplace.visualstudio.com/manage.
+# No PAT is stored in GitHub — vsce exchanges the runner's OIDC token.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # required for OIDC trusted publishing
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify tag matches package.json version
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$V" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json version $V — bump the version first"
+            exit 1
+          fi
+
+      - name: Test
+        run: npm test
+
+      - name: Install vsce
+        run: npm install -g @vscode/vsce
+
+      - name: Publish (trusted publishing, OIDC)
+        run: vsce publish
